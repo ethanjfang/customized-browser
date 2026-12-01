@@ -43,3 +43,16 @@
         transform: translateX(0%);
     }
 }
+
+.bookmarks-tab{
+    background-color: bisque;
+    
+    width: 20vw;
+}
+
+.bookmarks-header{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+}
+

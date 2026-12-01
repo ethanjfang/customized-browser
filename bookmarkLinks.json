@@ -1,0 +1,27 @@
+[
+    {
+        "name": "bookmarkA",
+        "link": "www.google.com",
+        "id": 0
+    },
+    {
+        "name": "bookmarkB",
+        "link": "https://iam.auckland.ac.nz/profile/SAML2/Redirect/SSO?execution=e2s1",
+        "id": 1
+    },
+    {
+        "name": "bookmarkB",
+        "link": "https://iam.auckland.ac.nz/profile/SAML2/Redirect/SSO?execution=e2s1",
+        "id": 1
+    },
+    {
+        "name": "bookmarkB",
+        "link": "https://iam.auckland.ac.nz/profile/SAML2/Redirect/SSO?execution=e2s1",
+        "id": 1
+    },
+    {
+        "name": "bookmarkB",
+        "link": "https://iam.auckland.ac.nz/profile/SAML2/Redirect/SSO?execution=e2s1",
+        "id": 1
+    }
+]
