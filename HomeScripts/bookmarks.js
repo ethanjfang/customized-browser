@@ -2,25 +2,71 @@ console.log("test.js ran");
 let bookmarkIndex = 0;
 let bookmarksIndividual = [];
 const bookmarksTab = document.querySelector(".bookmarks-tab");
-
+let bookmarksArray = [] //stores the data in bookmarklinks.json
 
 async function getBookmarks(){
     const response = await fetch("./bookmarkLinks.json");
-    const bookmarks = await response.json();
-    for (i = 0 ; i < bookmarks.length ; i ++){
+    bookmarksArray = await response.json();
+    for (i = 0 ; i < bookmarksArray.length ; i ++){
         bookmarksTab.innerHTML +=
-        `<div class = "bookmarkInsert"> ${bookmarks[i].name} </div>`;
+        `<div class = "bookmarkInsert"> ${bookmarksArray[i].name} </div>`;
     }
     bookmarksIndividual = document.querySelectorAll(".bookmarkInsert");
     
     
     bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
     console.log("getbookmarks ran"); //first bookmark automatamically selectoed
-    
+}
+
+//when the user [space] on bookmarks, let it cycle through SELECT and ADD NEW
+function tabsTransition(incomingElement, outgoingElement){
+    incomingElement.style.animation = 'none';
+    outgoingElement.style.animation = 'none';
+
+    void incomingElement.offsetWidth;
+    void outgoingElement.offsetWidth;
+
+    incomingElement.style.animation = 'horizontal-select-hover 0.2s ease forwards';
+    outgoingElement.style.animation = 'horizontal-select-return 0.2s ease 3.2s forwards';
+}
+
+function tabSelected(mode){
+    if (mode === "select"){
+        bookmarkSelect();
+    } else if (mode === "add new"){
+        console.log("user chose to add new bookmark");
+    }
+}
+
+function bookmarkSelectOptions(){
+    let mode = "select" // select | add new
+    const controller = new AbortController();
+    const bookmarkSelect = document.querySelector(".bookmarks-content-header");
+    const bookmarkAddNew = document.querySelector(".bookmarks-add-header");
+    bookmarkSelect.style.animation = 'horizontal-select-hover 0.2s ease forwards';
+    document.addEventListener('keydown', (event) =>{
+        if (event.key === "q" || event.key === "e"){
+            if (mode === "select"){
+                tabsTransition(bookmarkAddNew, bookmarkSelect);
+                mode = "add new";
+            }
+            else if (mode === "add new"){
+                tabsTransition(bookmarkSelect, bookmarkAddNew);
+                mode = "select";
+            }
+        }
+        if (event.key === " "){
+            bookmarkSelect.style.animation = 'none';
+            bookmarkAddNew.style.animation = 'none';
+            controller.abort(); //removes listeners in this function until function is called again
+            tabSelected(mode);
+        }
+
+    }, {signal: controller.signal})
 }
 
 
-function bookmarkSelected(){
+function bookmarkSelect(){
     console.log("fired");
     document.addEventListener('keydown', (event) =>{
     if (event.key === "s"){
@@ -36,7 +82,27 @@ function bookmarkSelected(){
         }
         bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
     }
-    });
+    if (event.key === "w"){
+        console.log("w pressed");
+        bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
+        if (bookmarkIndex <= 0){
+            bookmarkIndex = bookmarksIndividual.length - 1;
+            console.log("reset 0 to max");
+        }
+        else {
+            bookmarkIndex --;
+            console.log("decremented");
+        }
+        bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
+    };
+
+    if (event.key === " "){
+        event.preventDefault();
+        window.location.assign(bookmarksArray[bookmarkIndex].link);
+        console.log(bookmarksArray[0].name);
+        console.log("hi");
+    }
+    })
 }
 
 getBookmarks();

@@ -52,7 +52,7 @@ function getPrevious(current){
 function getSelected(mode){
     if (mode === "bookmarks"){
         //logic for bookmarks tab, probably a separte function is called
-        bookmarkSelected();
+        bookmarkSelectOptions();
     }
     if (mode === "recents"){
         //logic for recents
@@ -83,7 +83,7 @@ function cancelMenuSelection(){
         console.log("schedule removed");
     }
 }
-let mode = 'closed'; //closed|opened|bookmaks|recents|history|schedule
+let mode = 'closed'; //closed|opened|bookmarks|recents|history|schedule
 //opening the menu, bookmarks is automatically selected
 document.addEventListener('keydown', (event)=>{
     if (mode === 'closed'){
@@ -117,7 +117,7 @@ document.addEventListener('keydown', (event)=>{
         if (event.key === " "){
             event.preventDefault();
             console.log(`selected ${current}`);
-            cancelMenuSelection(); //!to be written
+            cancelMenuSelection();
             mode = current;
             getSelected(mode);
 
