@@ -30,9 +30,12 @@ function tabsTransition(incomingElement, outgoingElement){
     outgoingElement.style.animation = 'horizontal-select-return 0.2s ease 3.2s forwards';
 }
 
-function tabSelected(mode){
+async function tabSelected(mode){
     if (mode === "select"){
-        bookmarkSelect();
+        await bookmarkSelectBookmark();
+        bookmarkSelectOptions(); //user presses c, the application goes back to bookmark option select
+        // await bookmarkSelectBookmark();
+
     } else if (mode === "add new"){
         console.log("user chose to add new bookmark");
     }
@@ -66,43 +69,49 @@ function bookmarkSelectOptions(){
 }
 
 
-function bookmarkSelect(){
-    console.log("fired");
-    document.addEventListener('keydown', (event) =>{
-    if (event.key === "s"){
-        console.log("s pressed");
-        bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
-        if (bookmarkIndex >= bookmarksIndividual.length - 1){
-            bookmarkIndex = 0;
-            console.log("resetted");
+function bookmarkSelectBookmark(){
+    return new Promise((resolve) =>{
+        function handleBookmarkSelection(event){
+        if (event.key === "s"){
+            console.log("s pressed");
+            bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
+            if (bookmarkIndex >= bookmarksIndividual.length - 1){
+                bookmarkIndex = 0;
+            }
+            else {
+                bookmarkIndex ++;
+            }
+            bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
         }
-        else {
-            bookmarkIndex ++;
-            console.log("incremented");
-        }
-        bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
-    }
-    if (event.key === "w"){
-        console.log("w pressed");
-        bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
-        if (bookmarkIndex <= 0){
-            bookmarkIndex = bookmarksIndividual.length - 1;
-            console.log("reset 0 to max");
-        }
-        else {
-            bookmarkIndex --;
-            console.log("decremented");
-        }
-        bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
-    };
+        if (event.key === "w"){
+            console.log("w pressed");
+            bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
+            if (bookmarkIndex <= 0){
+                bookmarkIndex = bookmarksIndividual.length - 1;
+                console.log("reset 0 to max");
+            }
+            else {
+                bookmarkIndex --;
+                console.log("decremented");
+            }
+            bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
+        };
 
-    if (event.key === " "){
-        event.preventDefault();
-        window.location.assign(bookmarksArray[bookmarkIndex].link);
-        console.log(bookmarksArray[0].name);
-        console.log("hi");
+        if (event.key === " "){
+            event.preventDefault();
+            window.location.assign(bookmarksArray[bookmarkIndex].link); //opens page speicifed by bookmark url
+            console.log(bookmarksArray[0].name);
+            console.log("hi");
+        }
+        if (event.key === "c"){
+            console.log("c pressed");
+            document.removeEventListener('keydown', handleBookmarkSelection);
+            resolve();
+        }
     }
+    document.addEventListener('keydown', handleBookmarkSelection);
     })
 }
+
 
 getBookmarks();
