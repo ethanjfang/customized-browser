@@ -2,14 +2,18 @@ console.log("test.js ran");
 let bookmarkIndex = 0;
 let bookmarksIndividual = [];
 const bookmarksTab = document.querySelector(".bookmarks-tab");
-let bookmarksArray = [] //stores the data in bookmarklinks.json
+let bookmarksArray = []; //stores the data in bookmarklinks.json
+let urlArray = [];
+
+
 
 async function getBookmarks(){
     const response = await fetch("./bookmarkLinks.json");
     bookmarksArray = await response.json();
-    for (i = 0 ; i < bookmarksArray.length ; i ++){
-        bookmarksTab.innerHTML +=
-        `<div class = "bookmarkInsert"> ${bookmarksArray[i].name} </div>`;
+    for (let i = 0 ; i < bookmarksArray.length ; i ++){
+        bookmarksTab.insertAdjacentHTML(
+            'beforeend', `<div class = "bookmarkInsert"> ${bookmarksArray[i].name} </div>`
+        ); //appends html
     }
     bookmarksIndividual = document.querySelectorAll(".bookmarkInsert");
     
@@ -37,15 +41,15 @@ async function tabSelected(mode){
         // await bookmarkSelectBookmark();
 
     } else if (mode === "add new"){
-        console.log("user chose to add new bookmark");
+        bookmarkAddNewBookmark();
     }
 }
-
+const bookmarkSelect = document.querySelector(".bookmarks-content-header");
+const bookmarkAddNew = document.querySelector(".bookmarks-add-header");
 function bookmarkSelectOptions(){
     let mode = "select" // select | add new
     const controller = new AbortController();
-    const bookmarkSelect = document.querySelector(".bookmarks-content-header");
-    const bookmarkAddNew = document.querySelector(".bookmarks-add-header");
+    
     bookmarkSelect.style.animation = 'horizontal-select-hover 0.2s ease forwards';
     document.addEventListener('keydown', (event) =>{
         if (event.key === "q" || event.key === "e"){
@@ -113,5 +117,24 @@ function bookmarkSelectBookmark(){
     })
 }
 
-
+function bookmarkAddNewBookmark(){ //handle user url suubmit
+    const bookmarksAddNewInnerHeader = document.getElementById("bookmarks-add-new-header");
+    bookmarksAddNewInnerHeader.style.backgroundColor = 'blue';
+    console.log("user chose to add new bookmark");
+    const input = document.getElementById('urlInput');
+    function collectURL(rawText){
+        const url = rawText.trim();
+        if (!url){
+            console.log("url field empty");
+            return;
+        }
+        urlArray.push(url); //!need something to persist holding these urls
+    }
+    input.addEventListener('keydown', (event) =>{
+        if (event.key == " "){
+            console.log(" [space] pressed ");
+            collectURL(input.value);
+        }
+    })
+}
 getBookmarks();
