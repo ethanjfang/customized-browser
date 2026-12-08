@@ -59,7 +59,9 @@ function addBookmark(name, link){
     saveBookmarks();
     renderBookmarks();
 }
+function deleteBookmark(id){
 
+}
 
 
 //!DEBUG: localStorage.removeItem("bookmarks") to clear bookmarksList
@@ -85,24 +87,48 @@ async function tabSelected(mode){
     } else if (mode === "add new"){
         await bookmarkAddNewBookmark();
         bookmarkSelectOptions();
+    } else if (mode === "delete"){
+        console.log("pressed delete");
+        await deleteBookmark();
+        bookmarkSelectOptions();
     }
 }
 const bookmarkSelect = document.querySelector(".bookmarks-content-header");
 const bookmarkAddNew = document.querySelector(".bookmarks-add-header");
+const bookmarkDeleteHeader = document.querySelector(".bookmarks-delete-header");
 function bookmarkSelectOptions(){
-    let mode = "select" // select | add new
+    let mode = "select" // select | add new | delete
     const controller = new AbortController();
-    
+    const bookmarkHeaders = document.querySelectorAll(".bookmarks-header p") //addresses all p divs under bookmarks-header
     bookmarkSelect.style.animation = 'horizontal-select-hover 0.2s ease forwards';
     document.addEventListener('keydown', (event) =>{
-        if (event.key === "q" || event.key === "e"){
+        if (event.key === "q"){
             if (mode === "select"){
-                tabsTransition(bookmarkAddNew, bookmarkSelect);
+                tabsTransition(bookmarkDeleteHeader, bookmarkSelect);
+                mode = "delete";
+            }
+            else if (mode === "delete"){
+                tabsTransition(bookmarkAddNew, bookmarkDeleteHeader);
                 mode = "add new";
             }
             else if (mode === "add new"){
                 tabsTransition(bookmarkSelect, bookmarkAddNew);
                 mode = "select";
+            }
+        }
+        else if (event.key === "e"){
+            if (mode === "select"){
+                tabsTransition(bookmarkAddNew, bookmarkSelect);
+                mode = "add new";
+            }
+            else if (mode === "add new"){
+                tabsTransition(bookmarkDeleteHeader, bookmarkAddNew);
+                mode = "delete";
+            }
+            else if (mode === "delete"){
+                tabsTransition(bookmarkSelect, bookmarkDeleteHeader);
+                mode = "select";
+
             }
         }
         if (event.key === " "){
