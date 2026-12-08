@@ -1,26 +1,68 @@
-console.log("test.js ran");
 let bookmarkIndex = 0;
 let bookmarksIndividual = [];
-const bookmarksTab = document.querySelector(".bookmarks-tab");
+const bookmarksList = document.querySelector(".bookmarks-list");
 let bookmarksArray = []; //stores the data in bookmarklinks.json
 let urlArray = [];
 
+const STORAGE_KEY = "bookmarks";
+function saveBookmarks(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bookmarksArray));
+}
 
+async function loadBookmarks(){
+    try{
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved){
+            return JSON.parse(saved);
+        }
+    } catch (e){
+            console.error("couldnt read saved bookmarks", e);
+        }
+    //first visit    
+    try{
+        const response = await fetch("./bookmarkLinks.json");
+        return await response.json();
+    } catch (e){
+        return [];
+    }
+}
 
 async function getBookmarks(){
-    const response = await fetch("./bookmarkLinks.json");
-    bookmarksArray = await response.json();
-    for (let i = 0 ; i < bookmarksArray.length ; i ++){
-        bookmarksTab.insertAdjacentHTML(
-            'beforeend', `<div class = "bookmarkInsert"> ${bookmarksArray[i].name} </div>`
-        ); //appends html
+    bookmarksArray = await loadBookmarks();
+    saveBookmarks();
+    renderBookmarks();
+}
+
+function getNextId(){
+    return bookmarksArray.length === 0 ? 0 : bookmarksArray.length + 1;
+}
+
+async function renderBookmarks(){
+    bookmarksList.replaceChildren(); //clears old bookmarksList div
+    for (const bookmark of bookmarksArray){
+        const div = document.createElement("div");
+        div.className = "bookmarkInsert";
+        div.dataset.id = bookmark.id;
+        div.textContent = bookmark.name;
+        bookmarksList.appendChild(div);
     }
     bookmarksIndividual = document.querySelectorAll(".bookmarkInsert");
-    
-    
-    bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
-    console.log("getbookmarks ran"); //first bookmark automatamically selectoed
+
+    if (bookmarksIndividual.length > 0){
+        bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
+    }
 }
+//addBookmark appends to bookmarksArray
+function addBookmark(name, link){
+    
+    bookmarksArray.push({ id: getNextId(), name: name.trim(), link: link.trim() });
+    saveBookmarks();
+    renderBookmarks();
+}
+
+
+
+//!DEBUG: localStorage.removeItem("bookmarks") to clear bookmarksList
 
 //when the user [space] on bookmarks, let it cycle through SELECT and ADD NEW
 function tabsTransition(incomingElement, outgoingElement){
@@ -41,7 +83,8 @@ async function tabSelected(mode){
         // await bookmarkSelectBookmark();
 
     } else if (mode === "add new"){
-        bookmarkAddNewBookmark();
+        await bookmarkAddNewBookmark();
+        bookmarkSelectOptions();
     }
 }
 const bookmarkSelect = document.querySelector(".bookmarks-content-header");
@@ -121,20 +164,43 @@ function bookmarkAddNewBookmark(){ //handle user url suubmit
     const bookmarksAddNewInnerHeader = document.getElementById("bookmarks-add-new-header");
     bookmarksAddNewInnerHeader.style.backgroundColor = 'blue';
     console.log("user chose to add new bookmark");
-    const input = document.getElementById('urlInput');
-    function collectURL(rawText){
-        const url = rawText.trim();
-        if (!url){
-            console.log("url field empty");
+    const nameInput = document.getElementById("nameInput")
+    const urlInput = document.getElementById('urlInput');
+    function trySubmitBookmark(){
+        const name = nameInput.value.trim();
+        const link = urlInput.value.trim();
+
+        if (!name || !link){
+            console.log("Need both fields submitted");
+            return false;
+        }
+        if (!/^https?:\/\//i.test(link)) {
+            console.error("Link must start with http:// or https://");
             return;
         }
-        urlArray.push(url); //!need something to persist holding these urls
+        addBookmark(name, link);
+        nameInput.value = "";
+        urlInput.value = "";
+        return true;
     }
-    input.addEventListener('keydown', (event) =>{
-        if (event.key == " "){
-            console.log(" [space] pressed ");
-            collectURL(input.value);
+
+    return new Promise ((resolve) => {
+        function handleAddNew(event){
+            if (event.key === " "){
+                event.preventDefault();
+                console.log("[space] pressed");
+                trySubmitBookmark()
+
+                console.log("hi");
+            }
+            if (event.key === "c"){
+                console.log("c pressed");
+                document.removeEventListener('keydown', handleAddNew);
+                resolve();
+            }
         }
+        document.addEventListener('keydown', handleAddNew);
     })
+    
 }
 getBookmarks();
