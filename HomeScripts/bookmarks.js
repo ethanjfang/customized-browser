@@ -60,6 +60,9 @@ function addBookmark(name, link){
     renderBookmarks();
 }
 function deleteBookmark(id){
+    //prompt user to select a bookmark
+    //drop down appears to confrim deletion
+    //delete based on id and update ui\
 
 }
 
@@ -74,8 +77,8 @@ function tabsTransition(incomingElement, outgoingElement){
     void incomingElement.offsetWidth;
     void outgoingElement.offsetWidth;
 
-    incomingElement.style.animation = 'horizontal-select-hover 0.2s ease forwards';
-    outgoingElement.style.animation = 'horizontal-select-return 0.2s ease 3.2s forwards';
+    incomingElement.style.animation = 'enlarge-select-hover 0.2s ease forwards';
+    outgoingElement.style.animation = 'enlarge-select-return 0.2s ease 3.2s forwards';
 }
 
 async function tabSelected(mode){
@@ -89,7 +92,9 @@ async function tabSelected(mode){
         bookmarkSelectOptions();
     } else if (mode === "delete"){
         console.log("pressed delete");
-        await deleteBookmark();
+        let bookmarkToDeleteIndex = await deleteBookmarkSelect();
+        await deleteBookmarkConfirm();
+        console.log("delete bookmark confrim completed");
         bookmarkSelectOptions();
     }
 }
@@ -100,7 +105,7 @@ function bookmarkSelectOptions(){
     let mode = "select" // select | add new | delete
     const controller = new AbortController();
     const bookmarkHeaders = document.querySelectorAll(".bookmarks-header p") //addresses all p divs under bookmarks-header
-    bookmarkSelect.style.animation = 'horizontal-select-hover 0.2s ease forwards';
+    bookmarkSelect.style.animation = 'enlarge-select-hover 0.2s ease forwards';
     document.addEventListener('keydown', (event) =>{
         if (event.key === "q"){
             if (mode === "select"){
@@ -141,7 +146,7 @@ function bookmarkSelectOptions(){
     }, {signal: controller.signal})
 }
 
-
+//!refactor bookmarkSelectBookmark() in terms of event handling
 function bookmarkSelectBookmark(){
     return new Promise((resolve) =>{
         function handleBookmarkSelection(event){
@@ -228,5 +233,134 @@ function bookmarkAddNewBookmark(){ //handle user url suubmit
         document.addEventListener('keydown', handleAddNew);
     })
     
+}
+
+async function deleteBookmarkSelect(){
+    bookmarkIndex = 0;
+    const bookmarkChosen = await verticalSelection();
+    console.log(bookmarkIndex);
+    return bookmarkIndex;
+}
+
+function verticalSelection(){
+    return new Promise((resolve) =>{
+        function listener(event){
+             if (event.key === "s"){
+                moveBookmarkSelection(1);
+            }
+            if (event.key === "w"){
+                moveBookmarkSelection(-1);
+            }
+            if (event.key === "c"){
+                console.log("c pressed in verticalSelection");
+                document.removeEventListener('keydown', listener);
+                console.log("vertical listnere removed");
+                resolve();
+            }
+            if (event.key === " "){
+                document.removeEventListener('keydown', listener);
+                resolve(bookmarkIndex);
+            }
+        }
+        document.addEventListener('keydown', listener);
+    });
+    
+    
+}
+
+function moveBookmarkSelection(step){
+    if (step === 1){
+            console.log("s pressed");
+            bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
+            if (bookmarkIndex >= bookmarksIndividual.length - 1){
+                bookmarkIndex = 0;
+            }
+            else {
+                bookmarkIndex ++;
+            }
+            bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
+        }
+        if (step === -1){
+            console.log("w pressed");
+            bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
+            if (bookmarkIndex <= 0){
+                bookmarkIndex = bookmarksIndividual.length - 1;
+                console.log("reset 0 to max");
+            }
+            else {
+                bookmarkIndex --;
+                console.log("decremented");
+            }
+            bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
+        };
+}
+
+async function deleteBookmarkConfirm(){
+    bookmarksIndividual[bookmarkIndex].style.backgroundColor = 'blue';
+    console.log("black");
+    const confirmDeletionDiv = document.createElement("div");
+    confirmDeletionDiv.innerHTML = `
+    <p class = "confirm-deletion-header">ARE YOU SURE YOU WANT TO DELETE? (CANNOT BE UNDONE)</p>
+    <p id = "confirm-deletion-yes-button">YES</p>
+    <p id = "confirm-deletion-no-button">NO</p>`
+    confirmDeletionDiv.style.animation = 'drop-down-options 0.4s both';
+    bookmarksIndividual[bookmarkIndex].after(confirmDeletionDiv);
+    let yesButton = document.getElementById("confirm-deletion-yes-button");
+    let noButton = document.getElementById("confirm-deletion-no-button");
+    let buttonReturned = await horizontalSelection([yesButton, noButton]);
+
+    confirmDeletionDiv.style.animation = 'drop-down-disappear 0.1s both';
+    await new Promise((resolve) =>
+    confirmDeletionDiv.addEventListener('animationend', resolve, { once: true })
+    );
+    confirmDeletionDiv.remove();
+
+
+    confirmDeletionDiv.style.animation = 'none';
+    if (buttonReturned === yesButton){
+        console.log("user chose yes");
+    }
+    else if (buttonReturned === noButton){
+        console.log("user chose no");
+    }
+    return;
+}
+
+async function horizontalSelection(buttonsArray){ //function takes an array of class elements and enable carousel cycling through options
+    let startButtonIndex = 0;
+    let endButtonIndex = buttonsArray.length - 1;
+    let currentButton = 0;
+    return new Promise((resolve) =>{
+        function listener(event){
+            if (event.key === "q"){
+                console.log(currentButton);
+                if (currentButton === startButtonIndex){
+                    tabsTransition(buttonsArray[endButtonIndex], buttonsArray[startButtonIndex])
+                    currentButton = endButtonIndex;
+                }
+                else{
+                    tabsTransition(buttonsArray[currentButton - 1], buttonsArray[currentButton]);
+                    currentButton --;
+                }
+            }
+            if (event.key === "e"){
+                if (currentButton === endButtonIndex){
+                    tabsTransition(buttonsArray[startButtonIndex], buttonsArray[endButtonIndex]);
+                    currentButton = startButtonIndex;
+                }
+                else{
+                    tabsTransition(buttonsArray[currentButton + 1], buttonsArray[currentButton]);
+                    currentButton ++;
+                }
+            }
+            if (event.key === " "){
+                document.removeEventListener('keydown', listener)
+                resolve(buttonsArray[currentButton]); //returns button the user has selected
+            }
+
+            
+        }
+        document.addEventListener('keydown', listener);
+    });
 }
 getBookmarks();
