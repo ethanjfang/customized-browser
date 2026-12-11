@@ -3,13 +3,17 @@ let bookmarksIndividual = [];
 const bookmarksList = document.querySelector(".bookmarks-list");
 let bookmarksArray = []; //stores the data in bookmarklinks.json
 let urlArray = [];
-
+const RESET_ON_LOAD = true; //FOR TESTING: RESETS BOOKMARK DELETIONS
 const STORAGE_KEY = "bookmarks";
 function saveBookmarks(){
     localStorage.setItem(STORAGE_KEY, JSON.stringify(bookmarksArray));
 }
 
 async function loadBookmarks(){
+    if (RESET_ON_LOAD){
+        const response = await fetch("./bookmarkLinks.json");
+        return await response.json();
+    }
     try{
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved){
@@ -59,10 +63,12 @@ function addBookmark(name, link){
     saveBookmarks();
     renderBookmarks();
 }
-function deleteBookmark(id){
-    //prompt user to select a bookmark
-    //drop down appears to confrim deletion
-    //delete based on id and update ui\
+function deleteBookmark(index){
+    console.log(`bookmark at ${index} to be deleted`);
+    bookmarksArray.splice(index, 1); //splice removes an element by index and ata sepcific quantity
+    bookmarkIndex = 0;
+    saveBookmarks();
+    renderBookmarks();
 
 }
 
@@ -139,6 +145,7 @@ function bookmarkSelectOptions(){
         if (event.key === " "){
             bookmarkSelect.style.animation = 'none';
             bookmarkAddNew.style.animation = 'none';
+            bookmarkDeleteHeader.style.animation = 'none';  
             controller.abort(); //removes listeners in this function until function is called again
             tabSelected(mode);
         }
@@ -147,48 +154,56 @@ function bookmarkSelectOptions(){
 }
 
 //!refactor bookmarkSelectBookmark() in terms of event handling
-function bookmarkSelectBookmark(){
-    return new Promise((resolve) =>{
-        function handleBookmarkSelection(event){
-        if (event.key === "s"){
-            console.log("s pressed");
-            bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
-            if (bookmarkIndex >= bookmarksIndividual.length - 1){
-                bookmarkIndex = 0;
-            }
-            else {
-                bookmarkIndex ++;
-            }
-            bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
-        }
-        if (event.key === "w"){
-            console.log("w pressed");
-            bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
-            if (bookmarkIndex <= 0){
-                bookmarkIndex = bookmarksIndividual.length - 1;
-                console.log("reset 0 to max");
-            }
-            else {
-                bookmarkIndex --;
-                console.log("decremented");
-            }
-            bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
-        };
+async function bookmarkSelectBookmark(){
+    // return new Promise((resolve) =>{
+    //     function handleBookmarkSelection(event){
+    //     if (event.key === "s"){
+    //         console.log("s pressed");
+    //         bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
+    //         if (bookmarkIndex >= bookmarksIndividual.length - 1){
+    //             bookmarkIndex = 0;
+    //         }
+    //         else {
+    //             bookmarkIndex ++;
+    //         }
+    //         bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
+    //     }
+    //     if (event.key === "w"){
+    //         console.log("w pressed");
+    //         bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
+    //         if (bookmarkIndex <= 0){
+    //             bookmarkIndex = bookmarksIndividual.length - 1;
+    //             console.log("reset 0 to max");
+    //         }
+    //         else {
+    //             bookmarkIndex --;
+    //             console.log("decremented");
+    //         }
+    //         bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
+    //     };
 
-        if (event.key === " "){
-            event.preventDefault();
-            window.location.assign(bookmarksArray[bookmarkIndex].link); //opens page speicifed by bookmark url
-            console.log(bookmarksArray[0].name);
-            console.log("hi");
-        }
-        if (event.key === "c"){
-            console.log("c pressed");
-            document.removeEventListener('keydown', handleBookmarkSelection);
-            resolve();
-        }
+    //     if (event.key === " "){
+    //         event.preventDefault();
+    //         window.location.assign(bookmarksArray[bookmarkIndex].link); //opens page speicifed by bookmark url
+    //         console.log(bookmarksArray[0].name);
+    //         console.log("hi");
+    //     }
+    //     if (event.key === "c"){
+    //         console.log("c pressed");
+    //         document.removeEventListener('keydown', handleBookmarkSelection);
+    //         resolve();
+    //     }
+    // }
+    // document.addEventListener('keydown', handleBookmarkSelection);
+    // })
+    console.log("rewritten function running");
+    let chosenBookmarkIndex = await verticalSelection();
+    if (chosenBookmarkIndex >= 0){
+        window.location.assign(bookmarksArray[chosenBookmarkIndex].link);
     }
-    document.addEventListener('keydown', handleBookmarkSelection);
-    })
+    bookmarkIndex = 0;
+    return;
+
 }
 
 function bookmarkAddNewBookmark(){ //handle user url suubmit
@@ -307,21 +322,25 @@ async function deleteBookmarkConfirm(){
     bookmarksIndividual[bookmarkIndex].after(confirmDeletionDiv);
     let yesButton = document.getElementById("confirm-deletion-yes-button");
     let noButton = document.getElementById("confirm-deletion-no-button");
-    let buttonReturned = await horizontalSelection([yesButton, noButton]);
 
+    let buttonReturned = await horizontalSelection([yesButton, noButton]);
     confirmDeletionDiv.style.animation = 'drop-down-disappear 0.1s both';
     await new Promise((resolve) =>
     confirmDeletionDiv.addEventListener('animationend', resolve, { once: true })
     );
     confirmDeletionDiv.remove();
-
+    
 
     confirmDeletionDiv.style.animation = 'none';
     if (buttonReturned === yesButton){
         console.log("user chose yes");
+        //deletebookmark
+        deleteBookmark(bookmarkIndex);
+
     }
     else if (buttonReturned === noButton){
         console.log("user chose no");
+        //returns to deletebookmark selection
     }
     return;
 }
