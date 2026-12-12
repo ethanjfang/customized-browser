@@ -195,7 +195,7 @@ async function bookmarkSelectBookmark(){
     //     }
     // }
     // document.addEventListener('keydown', handleBookmarkSelection);
-    // })
+    // }) //!break in case of emergency but prolly delete later
     console.log("rewritten function running");
     let chosenBookmarkIndex = await verticalSelection();
     if (chosenBookmarkIndex >= 0){

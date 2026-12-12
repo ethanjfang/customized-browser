@@ -52,10 +52,10 @@ function getPrevious(current){
 function getSelected(mode){
     if (mode === "bookmarks"){
         //logic for bookmarks tab, probably a separte function is called
-        bookmarkSelectOptions();
+        bookmarkSelectOptions(); //scripts in bookmarks.js
     }
     if (mode === "recents"){
-        //logic for recents
+        handleRecentsSelected(); //scripts in recent.js
     }
     if (mode === "history"){
 
