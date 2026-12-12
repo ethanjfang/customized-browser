@@ -1,6 +1,9 @@
 *{
     border: 1px solid black;
 }
+body{
+    position: relative;
+}
 .search-bar{
     display: flex;
     justify-content: center;
@@ -12,11 +15,11 @@
     /* height:100vh; */
     width: 100vw;
     /* max-height: 100px; */
-    max-width: 100px;
     position: absolute;
-    top: 0px;
-
-    background-color: rgb(207, 163, 98);
+    right: 67%;
+    max-width: 100px;
+    top: 0%;
+    background-color: rgb(245, 247, 127);
     
     font-size: 50px;
     font-weight: bold;
@@ -43,6 +46,37 @@
         transform: translateX(0%);
     }
 }
+
+.perspective-stage{
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0;
+    perspective: 300px; /* max depth */
+    perspective-origin: 50% 40%; /*perspective lines follow this*/
+}
+.perspective-stage p{
+    margin: 0;
+}
+.bookmarks{
+    font-size: 4rem; /*rem rescales along with user browser settings */
+    transform: rotateY(35deg);
+    
+    /* transform-origin: bottom center; kinda like setting the center to bottom middle and rotates operate around that new center */
+}
+.recents{
+    font-size: 4rem;
+    transform: rotateY(35deg);
+}
+.history{
+    font-size: 4rem;
+    transform: rotateY(35deg);
+}
+.schedule{
+    font-size: 4rem;
+    transform: rotateY(35deg);
+}
+
 
 .bookmarks-tab{
     background-color: bisque;
