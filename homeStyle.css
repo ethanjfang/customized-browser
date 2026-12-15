@@ -81,17 +81,31 @@ body{
     transform: rotateY(35deg);
 } */
 
-
 .bookmarks-tab{
-    background-color: bisque;
+    display:none;
+}
+.bookmarks-tab.is-visible{
     
-    width: 20vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background-color: bisque;
+    position: absolute;
+    top: 30%;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: 30vw;
 }
 
 .bookmarks-header{
     display: flex;
     flex-direction: row;
     justify-content: space-around;
+}
+.bookmarks-add-new{
+    display: none;
 }
 
 @keyframes enlarge-select-hover{
@@ -139,7 +153,8 @@ body{
     transform-origin: top left;
     transform: scale(0.5);
     top: 20%;
-    left: 40%
+    left: 40%;
+    display: none;
 }
 
 @keyframes slide-from-bottom{
@@ -170,6 +185,14 @@ body{
     }
 }
 
+@keyframes tab-selected-confirm{
+    from{
+        transform: translateZ(60px) rotateY(35deg) translateX(-3vw);
+    }
+    to{
+        transform: translateZ(60px) rotateY(35deg) translateX(-500vw);
+    }
+}
 @keyframes fade-in{
     from{
         opacity: 0;

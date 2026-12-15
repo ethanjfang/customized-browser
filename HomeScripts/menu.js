@@ -71,16 +71,18 @@ function getPrevious(current){
 
 function getSelected(mode){ //controller function that calls functions outside of this file
     if (mode === "bookmarks"){
+        bookmarkButton.style.animation = 'tab-selected-confirm 1s ease forwards';
         bookmarkSelectOptions(); //scripts in bookmarks.js
     }
     if (mode === "recents"){
+        recentsButton.style.animation = 'tab-selected-confirm 1s ease forwards';
         handleRecentsSelected(); //scripts in recent.js
     }
     if (mode === "history"){
-
+        historyButton.style.animation = 'tab-selected-confirm 1s ease forwards';
     }
     if (mode === "schedule"){
-
+        scheduleButton.style.animation = 'tab-selected-confirm 1s ease forwards';
     }
 }
 

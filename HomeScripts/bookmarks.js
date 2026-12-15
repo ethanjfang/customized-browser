@@ -51,10 +51,6 @@ async function renderBookmarks(){
         bookmarksList.appendChild(div);
     }
     bookmarksIndividual = document.querySelectorAll(".bookmarkInsert");
-
-    if (bookmarksIndividual.length > 0){
-        bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
-    }
 }
 //addBookmark appends to bookmarksArray
 function addBookmark(name, link){
@@ -104,10 +100,14 @@ async function tabSelected(mode){
         bookmarkSelectOptions();
     }
 }
+
+const bookmarksTab = document.querySelector(".bookmarks-tab");
 const bookmarkSelect = document.querySelector(".bookmarks-content-header");
 const bookmarkAddNew = document.querySelector(".bookmarks-add-header");
 const bookmarkDeleteHeader = document.querySelector(".bookmarks-delete-header");
+
 function bookmarkSelectOptions(){
+    bookmarksTab.classList.add("is-visible"); //makes the bookmarks visible
     let mode = "select" // select | add new | delete
     const controller = new AbortController();
     const bookmarkHeaders = document.querySelectorAll(".bookmarks-header p") //addresses all p divs under bookmarks-header
@@ -153,49 +153,8 @@ function bookmarkSelectOptions(){
     }, {signal: controller.signal})
 }
 
-//!refactor bookmarkSelectBookmark() in terms of event handling
 async function bookmarkSelectBookmark(){
-    // return new Promise((resolve) =>{
-    //     function handleBookmarkSelection(event){
-    //     if (event.key === "s"){
-    //         console.log("s pressed");
-    //         bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
-    //         if (bookmarkIndex >= bookmarksIndividual.length - 1){
-    //             bookmarkIndex = 0;
-    //         }
-    //         else {
-    //             bookmarkIndex ++;
-    //         }
-    //         bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
-    //     }
-    //     if (event.key === "w"){
-    //         console.log("w pressed");
-    //         bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
-    //         if (bookmarkIndex <= 0){
-    //             bookmarkIndex = bookmarksIndividual.length - 1;
-    //             console.log("reset 0 to max");
-    //         }
-    //         else {
-    //             bookmarkIndex --;
-    //             console.log("decremented");
-    //         }
-    //         bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
-    //     };
-
-    //     if (event.key === " "){
-    //         event.preventDefault();
-    //         window.location.assign(bookmarksArray[bookmarkIndex].link); //opens page speicifed by bookmark url
-    //         console.log(bookmarksArray[0].name);
-    //         console.log("hi");
-    //     }
-    //     if (event.key === "c"){
-    //         console.log("c pressed");
-    //         document.removeEventListener('keydown', handleBookmarkSelection);
-    //         resolve();
-    //     }
-    // }
-    // document.addEventListener('keydown', handleBookmarkSelection);
-    // }) //!break in case of emergency but prolly delete later
+    bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards'; //start at the first bookmark
     console.log("rewritten function running");
     let chosenBookmarkIndex = await verticalSelection();
     if (chosenBookmarkIndex >= 0){
@@ -252,7 +211,8 @@ function bookmarkAddNewBookmark(){ //handle user url suubmit
 
 async function deleteBookmarkSelect(){
     bookmarkIndex = 0;
-    const bookmarkChosen = await verticalSelection();
+    bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
+    bookmarkIndex = await verticalSelection();
     console.log(bookmarkIndex);
     return bookmarkIndex;
 }
@@ -312,7 +272,6 @@ function moveBookmarkSelection(step){
 
 async function deleteBookmarkConfirm(){
     bookmarksIndividual[bookmarkIndex].style.backgroundColor = 'blue';
-    console.log("black");
     const confirmDeletionDiv = document.createElement("div");
     confirmDeletionDiv.innerHTML = `
     <p class = "confirm-deletion-header">ARE YOU SURE YOU WANT TO DELETE? (CANNOT BE UNDONE)</p>
