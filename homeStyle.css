@@ -87,22 +87,36 @@ body{
 .bookmarks-tab.is-visible{
     
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    background-color: bisque;
+    
+    /* justify-content: center; */
     position: absolute;
-    top: 30%;
-    left: 50%;
+    top: 10%;
+    left: 80%;
+    right: 0;
+    transform: translateX(-180%);
 
-    transform: translateX(-50%);
-
-    width: 30vw;
+    
 }
 
 .bookmarks-header{
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 40px;
+    gap: 1rem;
+}
+.bookmarks-header p{
+    margin: 0;
+    text-align: left;
+
+}
+
+.bookmarks-list{
+    display: flex;
+    flex-direction: column;
     justify-content: space-around;
+    background-color: bisque;
+    
 }
 .bookmarks-add-new{
     display: none;
@@ -146,15 +160,21 @@ body{
         clip-path: inset(0 0 100% 0);
     }
 }
-
 .menu-flower{
-    display:flex;
+    display:relative;
     position: absolute;
     transform-origin: top left;
     transform: scale(0.5);
-    top: 20%;
-    left: 40%;
+    top: 28%;
+    left: 38%;
     display: none;
+}
+.menu-flower-back{
+    position: absolute;
+    right: -2%;
+    top: 0%;
+    z-index: -1;
+    filter: brightness(0) saturate(100%) invert(79%) sepia(80%) saturate(1000%) hue-rotate(0deg);
 }
 
 @keyframes slide-from-bottom{
