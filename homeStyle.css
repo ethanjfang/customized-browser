@@ -3,6 +3,7 @@
 }
 body{
     position: relative;
+    overflow: hidden;
 }
 .search-bar{
     display: flex;
@@ -91,9 +92,8 @@ body{
     /* justify-content: center; */
     position: absolute;
     top: 10%;
-    left: 80%;
-    right: 0;
-    transform: translateX(-180%);
+    left: 50%;
+    transform: translateX(-50%);
 
     
 }
@@ -115,8 +115,39 @@ body{
     display: flex;
     flex-direction: column;
     justify-content: space-around;
-    background-color: bisque;
+    background-color: #ffe4c4;
+
     
+}
+
+.bookmark-background{
+    position: fixed;
+    overflow: hidden;
+    z-index: 0;
+    inset: 0;
+}
+#bookmarks-background-title{
+    position: absolute;
+    bottom: 0;
+    font-size: 30px;
+    z-index: 1;
+    
+}
+
+#bookmarks-rectangle{
+    background-color: #e5f45f;
+    transform: rotateZ(45deg);
+    top: 50%;
+    left: 30%;
+    height: 100vh;
+    transform-origin: top center;
+    width: 150%;               /* wide enough to cross the whole box diagonally */
+    transform: translate(-50%) rotate(45deg);
+
+    text-align: center;
+    pointer-events: none;      /* clicks pass through to bookmarks */
+    z-index: 0;
+    position: absolute;
 }
 .bookmarks-add-new{
     display: none;

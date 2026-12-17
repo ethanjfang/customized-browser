@@ -51,6 +51,10 @@ async function renderBookmarks(){
         bookmarksList.appendChild(div);
     }
     bookmarksIndividual = document.querySelectorAll(".bookmarkInsert");
+    // const insertTitle = document.createElement("div");
+    // insertTitle.id = "bookmarks-background-title";
+    // insertTitle.textContent = "BOOKMARKS";
+    // bookmarksList.appendChild(insertTitle);
 }
 //addBookmark appends to bookmarksArray
 function addBookmark(name, link){
