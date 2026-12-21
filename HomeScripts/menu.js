@@ -83,8 +83,9 @@ function getSelected(mode){ //controller function that calls functions outside o
     }
     if (mode === "schedule"){
         scheduleButton.style.animation = 'tab-selected-confirm 1s ease forwards';
+        handleScheduleSelected();
     }
-}
+}   
 
 function cancelMenuSelection(){
     if (current === "bookmarks"){
