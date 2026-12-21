@@ -126,29 +126,62 @@ body{
     z-index: 0;
     inset: 0;
 }
-#bookmarks-background-title{
-    position: absolute;
-    bottom: 0;
-    font-size: 30px;
-    z-index: 1;
-    
-}
 
+
+#bookmarks-background-rectangle{
+    display: none;
+}
 #bookmarks-rectangle{
+    display: none;
+}
+#bookmarks-background-rectangle.open{
+    display: block;
+    background-color: #dbe998;
+    transform: rotateZ(45deg);
+    top: 50%;
+    left: 30%;
+    height: 100vh;
+    transform-origin: top center;
+    width: 150%;               
+    transform: translate(-50%) rotate(45deg);
+
+    text-align: center;
+    pointer-events: none;      
+    z-index: 0;
+    position: absolute;
+
+}   
+#bookmarks-rectangle.open{
+    display: block;
     background-color: #e5f45f;
     transform: rotateZ(45deg);
     top: 50%;
     left: 30%;
     height: 100vh;
     transform-origin: top center;
-    width: 150%;               /* wide enough to cross the whole box diagonally */
+    width: 150%;               
     transform: translate(-50%) rotate(45deg);
-
     text-align: center;
-    pointer-events: none;      /* clicks pass through to bookmarks */
-    z-index: 0;
+    pointer-events: none;      
+    z-index: 1;
     position: absolute;
 }
+
+#bookmarks-background-title{
+
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    margin: 0;
+    color: rgb(255, 255, 255);
+    font-size: 35px;
+    line-height: 1;
+    font-family: "Arial Black", Gadget, sans-serif;
+    z-index: 1;
+    transform-origin: bottom left;
+    transform: rotate(-45deg) translate(-30vw, 50vh) scaleX(3) scaleY(1.8);
+}
+
 .bookmarks-add-new{
     display: none;
 }
@@ -189,6 +222,15 @@ body{
     }
     to{
         clip-path: inset(0 0 100% 0);
+    }
+}
+
+@keyframes bookmarks-background-animation{
+    from{
+        clip-path: inset(0 100% 0 0);
+    }
+    to{
+        clip-path: inset(0 0 0 0);
     }
 }
 .menu-flower{

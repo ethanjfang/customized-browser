@@ -111,6 +111,7 @@ const bookmarkAddNew = document.querySelector(".bookmarks-add-header");
 const bookmarkDeleteHeader = document.querySelector(".bookmarks-delete-header");
 
 function bookmarkSelectOptions(){
+    handleBookmarkBackgroundAnimations();
     bookmarksTab.classList.add("is-visible"); //makes the bookmarks visible
     let mode = "select" // select | add new | delete
     const controller = new AbortController();
