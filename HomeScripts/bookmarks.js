@@ -43,11 +43,16 @@ function getNextId(){
 
 async function renderBookmarks(){
     bookmarksList.replaceChildren(); //clears old bookmarksList div
+    let horizontalOffset = 0;
     for (const bookmark of bookmarksArray){
+        
         const div = document.createElement("div");
         div.className = "bookmarkInsert";
         div.dataset.id = bookmark.id;
         div.textContent = bookmark.name;
+        div.style.translate = `${horizontalOffset}cqw 0`;
+        horizontalOffset += 3;
+        div.style.backgroundColor = '#ffe4c4';
         bookmarksList.appendChild(div);
     }
     bookmarksIndividual = document.querySelectorAll(".bookmarkInsert");
@@ -260,20 +265,44 @@ function moveBookmarkSelection(step){
             }
             bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
         }
-        if (step === -1){
-            console.log("w pressed");
-            bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
-            if (bookmarkIndex <= 0){
-                bookmarkIndex = bookmarksIndividual.length - 1;
-                console.log("reset 0 to max");
-            }
-            else {
-                bookmarkIndex --;
-                console.log("decremented");
-            }
-            bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
-        };
+    if (step === -1){
+        console.log("w pressed");
+        bookmarksIndividual[bookmarkIndex].style.animation = 'select-return 0.3s ease forwards';
+        if (bookmarkIndex <= 0){
+            bookmarkIndex = bookmarksIndividual.length - 1;
+            console.log("reset 0 to max");
+        }
+        else {
+            bookmarkIndex --;
+            console.log("decremented");
+        }
+        bookmarksIndividual[bookmarkIndex].style.animation = 'select-hover 0.3s ease forwards';
+    };
+    if (bookmarkIndex >= MAXIMUM_VIEW){
+        moveBookmarkSelectionOverflow(); //!work on this next
+    }
 }
+
+const MAXIMUM_VIEW = 3;
+//!djodw
+function moveBookmarkSelectionOverflow(){
+    if (bookmarkIndex >= MAXIMUM_VIEW){
+        console.log("overflowed");
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 async function deleteBookmarkConfirm(){
     bookmarksIndividual[bookmarkIndex].style.backgroundColor = 'blue';

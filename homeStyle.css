@@ -31,8 +31,15 @@ body{
 
 /* automatically have top-most tab hovered */
 @keyframes select-hover{
-    0%{
+    /* 0%{
         transform: translateX(0%);
+    }
+    100%{
+        transform: translateX(20%);
+    } */
+
+    0%{
+        transform: translateX(0);
     }
     100%{
         transform: translateX(20%);
@@ -91,10 +98,10 @@ body{
     
     /* justify-content: center; */
     position: absolute;
-    top: 10%;
-    left: 50%;
+    top: 30%;
+    left: 40%;
     transform: translateX(-50%);
-
+    z-index: 10;
     
 }
 
@@ -116,8 +123,9 @@ body{
     flex-direction: column;
     justify-content: space-around;
     background-color: #ffe4c4;
+    position: absolute;
+    z-index: 5;
 
-    
 }
 
 .bookmark-background{
@@ -153,7 +161,7 @@ body{
 }   
 #bookmarks-rectangle.open{
     display: block;
-    background-color: #e5f45f;
+    background-color: rgb(245, 247, 127);
     transform: rotateZ(45deg);
     top: 50%;
     left: 30%;
@@ -181,6 +189,8 @@ body{
     transform-origin: bottom left;
     transform: rotate(-45deg) translate(-30vw, 50vh) scaleX(3) scaleY(1.8);
 }
+
+
 
 .bookmarks-add-new{
     display: none;
@@ -293,4 +303,8 @@ body{
     to{
         opacity: 1;
     }
+}
+
+@keyframes bookmarks-selection-overflow{ /*when the user slects bookmark that is outside of loading view */
+    
 }
